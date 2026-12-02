@@ -8,7 +8,7 @@ import type { PrescriptionFormData } from '../../schemas/prescriptionSchema';
 import type { MedicalPrescription } from '../../types/clinicalHistory';
 
 const EMPTY: PrescriptionFormData = {
-  medicationId: '', regimen: 'SINGLE_DOSE', startDate: '', endDate: '', dose: '', frequency: '', batch: '',
+  medicationId: '', regimen: 'SINGLE_DOSE', startDate: '', endDate: '', boosterDate: '', dose: '', frequency: '', batch: '',
 };
 
 interface PrescriptionFormDialogProps {
@@ -30,14 +30,15 @@ export function PrescriptionFormDialog({ open, prescription, medications, onClos
     reset(
       prescription
         ? {
-            medicationId: prescription.medication.id,
-            regimen: prescription.regimen as PrescriptionFormData['regimen'],
-            startDate: prescription.startDate,
-            endDate: prescription.endDate ?? '',
-            dose: prescription.dose ?? '',
-            frequency: prescription.frequency ?? '',
-            batch: prescription.batch ?? '',
-          }
+          medicationId: prescription.medication.id,
+          regimen: prescription.regimen as PrescriptionFormData['regimen'],
+          startDate: prescription.startDate,
+          endDate: prescription.endDate ?? '',
+          dose: prescription.dose ?? '',
+          frequency: prescription.frequency ?? '',
+          batch: prescription.batch ?? '',
+          boosterDate: prescription.boosterDate ?? ''
+        }
         : EMPTY,
     );
   }, [open, prescription, reset]);
@@ -90,6 +91,11 @@ export function PrescriptionFormDialog({ open, prescription, medications, onClos
             />
           )}
 
+          <TextField
+            label="Data do reforço" type="date" fullWidth
+            slotProps={{ inputLabel: { shrink: true } }}
+            {...register('boosterDate')}
+          />
           <TextField label="Dose" fullWidth {...register('dose')} />
           <TextField label="Frequência" fullWidth {...register('frequency')} />
           <TextField label="Lote" fullWidth {...register('batch')} />

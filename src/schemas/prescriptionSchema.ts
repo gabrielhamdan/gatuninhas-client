@@ -17,6 +17,7 @@ export const prescriptionSchema = z
     dose: z.string(),
     frequency: z.string(),
     batch: z.string(),
+    boosterDate: z.string(),
   })
   .superRefine((data, ctx) => {
     if (data.regimen !== 'PERIOD') return;

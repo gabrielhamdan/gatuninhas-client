@@ -41,6 +41,8 @@ export interface MedicalPrescription {
   dose: string | null;
   frequency: string | null;
   batch: string | null;
+  boosterDate: string | null;
+  previousPrescriptionId: string | null;
 }
 
 export interface ClinicalHistory {

@@ -1,5 +1,7 @@
 import { api } from './client';
 import type { ClinicalHistory, ClinicalSigns, MedicalCondition, MedicalPrescription, MedicalTest, MedicalTreatment } from '../types/clinicalHistory';
+import type { PagedResponse } from '../types/kitty';
+import type { Medication } from './medication';
 
 export async function getClinicalHistory(kittyId: string) {
   const { data } = await api.get<ClinicalHistory>(`/history/${kittyId}`);
@@ -108,6 +110,8 @@ export interface MedicalPrescriptionPayload {
   dose: string | null;
   frequency: string | null;
   batch: string | null;
+  boosterDate?: string | null;
+  previousPrescriptionId?: string | null;
 }
 
 export async function createPrescription(historyId: string, payload: MedicalPrescriptionPayload) {
@@ -122,5 +126,36 @@ export async function updatePrescription(id: string, payload: MedicalPrescriptio
 
 export async function deletePrescription(id: string) {
   const { data } = await api.delete(`/medical-prescription/${id}`);
+  return data;
+}
+
+export interface BoosterCandidate {
+  id: string;
+  medicationName: string;
+  startDate: string;
+  boosterDate: string;
+}
+
+export async function listBoosterCandidates(historyId: string, editingId?: string) {
+  const { data } = await api.get<BoosterCandidate[]>(
+    `/medical-prescription/history/${historyId}/booster-candidates`,
+    { params: { editingId } },
+  );
+  return data;
+}
+
+export interface OverdueBooster {
+  prescriptionId: string;
+  kittyId: string;
+  kittyName: string;
+  medication: Medication;
+  boosterDate: string;
+  status: string;
+}
+
+export async function listOverdueBoosters(page: number, size: number) {
+  const { data } = await api.get<PagedResponse<OverdueBooster>>('/medical-prescription/overdue-boosters', {
+    params: { page, size },
+  });
   return data;
 }

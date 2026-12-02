@@ -3,6 +3,9 @@ export type KittySex = 'MALE' | 'FEMALE' | 'INTERSEX' | 'UNKNOWN';
 export interface KittyListItem {
   id: string;
   name: string;
+  status: string;
+  createdAt: string;
+  lastModified: string;
 }
 
 export type KittyDobPrecision = 'EXACT' | 'APPROXIMATE' | 'UNKNOWN';
@@ -28,6 +31,7 @@ export interface KittyPersonality {
 }
 
 export interface Kitty {
+  status: "QUARANTINE" | "UNDER_TREATMENT" | "FOR_ADOPTION" | "ADOPTED" | "MISSING" | "DECEASED";
   personality: KittyPersonality;
   id: string;
   name: string;

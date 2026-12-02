@@ -1,6 +1,6 @@
 import { useState, useCallback, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Box, Button, Typography, IconButton } from '@mui/material';
+import { Box, Button, Typography, IconButton, Chip } from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
 import type { GridColDef, GridPaginationModel } from '@mui/x-data-grid';
 import DeleteIcon from '@mui/icons-material/Delete';
@@ -13,6 +13,8 @@ import type { KittyListItem } from '../types/kitty';
 import type { KittyFormData } from '../schemas/kittySchema';
 import { useAuth } from '../auth/AuthContext';
 import { ConfirmDialog } from '../components/ConfirmDialog';
+import { formatDateTime } from '../lib/dates';
+import { kittyStatusColors, kittyStatusLabels, type KittyStatus } from '../schemas/kittyStatus';
 
 export function KittiesPage() {
   const navigate = useNavigate();
@@ -81,7 +83,31 @@ export function KittiesPage() {
   };
 
   const columns: GridColDef<KittyListItem>[] = [
-    { field: 'name', headerName: 'Nome', flex: 1 },
+    { field: 'name', headerName: 'Nome', flex: 1, minWidth: 160 },
+    {
+      field: 'status',
+      headerName: 'Status',
+      width: 150,
+      renderCell: (params) => (
+        <Chip
+          size="small"
+          label={kittyStatusLabels[params.row.status as KittyStatus] ?? params.row.status}
+          color={kittyStatusColors[params.row.status as KittyStatus] ?? 'default'}
+        />
+      ),
+    },
+    {
+      field: 'createdAt',
+      headerName: 'Cadastro',
+      width: 160,
+      valueFormatter: (value: string) => formatDateTime(value),
+    },
+    {
+      field: 'lastModified',
+      headerName: 'Última atualização',
+      width: 160,
+      valueFormatter: (value: string) => formatDateTime(value),
+    },
     {
       field: 'actions',
       headerName: 'Ações',
@@ -89,7 +115,7 @@ export function KittiesPage() {
       filterable: false,
       width: 60,
       renderCell: (params) => (
-        user?.role === 'ADMIN' && <IconButton size="small" onClick={(e) => { e.stopPropagation(); handleDeleteRequest(params.row); }}>
+        <IconButton size="small" onClick={(e) => { e.stopPropagation(); handleDelete(params.row.id); }}>
           <DeleteIcon fontSize="small" />
         </IconButton>
       ),

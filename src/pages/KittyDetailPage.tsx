@@ -24,6 +24,8 @@ import type { Kitty, KittyPersonality } from '../types/kitty';
 import type { KittyFormData } from '../schemas/kittySchema';
 import { setKittyPersonality } from '../api/kitty';
 import { ClinicalHistoryTab } from '../components/kitty/ClinicalHistoryTab';
+import { kittyStatusColors, kittyStatusLabels } from '../schemas/kittyStatus';
+import type { KittyStatus } from '../schemas/kittyStatus';
 
 interface TabPanelProps {
   children: React.ReactNode;
@@ -194,6 +196,10 @@ export function KittyDetailPage() {
             </Typography>
             <Box sx={{ display: 'flex', gap: 1, alignItems: 'center', my: 1 }}>
               <Chip label={kittySexLabels[kitty.sex]} />
+              <Chip
+                label={kittyStatusLabels[kitty.status as KittyStatus] ?? kitty.status}
+                color={kittyStatusColors[kitty.status as KittyStatus] ?? 'default'}
+              />
             </Box>
             <Typography variant="body2" sx={{ fontWeight: 'bold' }} color="text.secondary">Data de nascimento</Typography>
             <Typography>

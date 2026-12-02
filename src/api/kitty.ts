@@ -1,5 +1,5 @@
 import { api } from './client';
-import type { Kitty, KittyListItem, KittyPersonality, PagedResponse } from '../types/kitty';
+import type { Kitty, KittyDobPrecision, KittyListItem, KittyPersonality, PagedResponse } from '../types/kitty';
 import type { KittyCoatOption } from './kittyCoat';
 
 export function listKitties(page: number, size: number, sort = 'id,asc') {
@@ -69,4 +69,17 @@ export function deleteKitty(id: string) {
 
 export function setKittyPersonality(personality: KittyPersonality) {
   return api.post(`/kitty/${personality.id}/personality`, personality).then((res) => res.data);
+}
+
+export interface PendingNeuter {
+  kittyId: string;
+  name: string;
+  birthDate: string;
+  precision: KittyDobPrecision;
+  ageInMonths: number;
+}
+
+export async function listPendingNeuter(page: number, size: number) {
+  const { data } = await api.get<PagedResponse<PendingNeuter>>('/kitty/pending-neuter', { params: { page, size } });
+  return data;
 }
