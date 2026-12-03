@@ -3,6 +3,9 @@ import { LoginPage } from '../pages/LoginPage';
 import { HomePage } from '../pages/HomePage';
 import { KittiesPage } from '../pages/KittiesPage';
 import { KittyDetailPage } from '../pages/KittyDetailPage';
+import { AdoptersPage } from '../pages/AdoptersPage';
+import { AdopterDetailPage } from '../pages/AdopterDetailPage';
+import { AdoptionsPage } from '../pages/AdoptionsPage';
 import { SettingsPage } from '../pages/SettingsPage';
 import { AdminPage } from '../pages/AdminPage';
 import { AppLayout } from '../layouts/AppLayout';
@@ -27,6 +30,9 @@ export function AppRouter() {
             <Route path="/kitties/:id" element={<KittyDetailPage />} />
             <Route path="/settings" element={<SettingsPage />} />
             <Route element={<AdminRoute />}>
+              <Route path="/adopters" element={<AdoptersPage />} />
+              <Route path="/adopters/:id" element={<AdopterDetailPage />} />
+              <Route path="/adoptions" element={<AdoptionsPage />} />
               <Route path="/admin" element={<AdminPage />} />
             </Route>
           </Route>

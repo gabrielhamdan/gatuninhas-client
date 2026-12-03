@@ -1,10 +1,24 @@
 import { api } from './client';
 import type { Kitty, KittyDobPrecision, KittyListItem, KittyPersonality, PagedResponse } from '../types/kitty';
 import type { KittyCoatOption } from './kittyCoat';
+import type { KittyStatus } from '../schemas/kittyStatus';
 
-export function listKitties(page: number, size: number, sort = 'id,asc') {
+export interface ListKittiesOptions {
+  search?: string;
+  adoptable?: boolean;
+}
+
+export function listKitties(page: number, size: number, sort = 'id,asc', options?: ListKittiesOptions) {
   return api
-    .get<PagedResponse<KittyListItem>>('/kitty', { params: { page, size, sort } })
+    .get<PagedResponse<KittyListItem>>('/kitty', {
+      params: {
+        page,
+        size,
+        sort,
+        ...(options?.search ? { search: options.search } : {}),
+        ...(options?.adoptable ? { adoptable: true } : {}),
+      },
+    })
     .then((res) => res.data);
 }
 
@@ -48,6 +62,7 @@ export function createKitty(payload: CreateKittyPayload) {
 export interface UpdateKittyPayload {
   id: string;
   name: string;
+  status: KittyStatus;
   sex: string;
   dob: {
     date: string | null;
@@ -61,6 +76,31 @@ export interface UpdateKittyPayload {
 
 export function updateKitty(payload: UpdateKittyPayload) {
   return api.put<Kitty>('/kitty', payload).then((res) => res.data);
+}
+
+export function updateKittyStatus(id: string, status: KittyStatus) {
+  return api.patch<Kitty>(`/kitty/${id}/status`, { status }).then((res) => res.data);
+}
+
+export function updateKittyProfileImage(id: string, file: File) {
+  const formData = new FormData();
+  formData.append('file', file);
+  return api
+    .put<Kitty>(`/kitty-images/kitty/${id}/profile`, formData, { headers: { 'Content-Type': 'multipart/form-data' } })
+    .then((res) => res.data);
+}
+
+export function addKittyImages(id: string, files: File[]) {
+  const formData = new FormData();
+  files.forEach((file) => formData.append('files', file));
+  return api
+    .post<Kitty>(`/kitty-images/kitty/${id}`, formData, { headers: { 'Content-Type': 'multipart/form-data' } })
+    .then((res) => res.data);
+}
+
+export function deleteKittyImage(imageUrl: string) {
+  const fileName = imageUrl.split('/').pop() ?? imageUrl;
+  return api.delete<Kitty>(`/kitty-images/${encodeURIComponent(fileName)}`).then((res) => res.data);
 }
 
 export function deleteKitty(id: string) {

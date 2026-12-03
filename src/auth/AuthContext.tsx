@@ -1,7 +1,6 @@
 import { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import type { ReactNode } from 'react';
-import axios from 'axios';
-import { api } from '../api/client';
+import { api, refreshSession } from '../api/client';
 import { tokenStore } from './tokenStore';
 import { notify } from '../lib/notify';
 import type { User, TokenResponse } from './types';
@@ -22,7 +21,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     token: tokenStore.getToken(),
     user: tokenStore.getUser(),
   }));
-  const [user, setUser] = useState<User | null>(null);
   const [isInitializing, setIsInitializing] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -30,17 +28,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // restaura sessão via cookie de refresh ao carregar o app
   useEffect(() => {
-    axios
-      .post<TokenResponse>(`${import.meta.env.VITE_API_URL}/auth/refresh`, {}, { withCredentials: true })
-      .then(({ data }) => {
-        tokenStore.setAuth(data.token, data.user);
-        setUser(data.user);
-      })
-      .catch(() => {
-        tokenStore.setAuth(null, null)
-        setUser(null);
-      })
-      .finally(() => setIsInitializing(false));
+    let active = true;
+    refreshSession()
+      .catch(() => undefined)
+      .finally(() => {
+        if (active) setIsInitializing(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   useEffect(() => {
@@ -56,7 +52,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const { data } = await api.post<TokenResponse>('/auth/login', { login, password });
       tokenStore.setAuth(data.token, data.user);
-      setUser(data.user);
     } finally {
       setIsLoading(false);
     }
@@ -67,7 +62,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await api.post('/auth/logout');
     } finally {
       tokenStore.setAuth(null, null);
-      setUser(null);
     }
   }, []);
 

@@ -21,6 +21,8 @@ import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
 import HomeIcon from '@mui/icons-material/Home';
 import PetsIcon from '@mui/icons-material/Pets';
+import PeopleIcon from '@mui/icons-material/People';
+import VolunteerActivismIcon from '@mui/icons-material/VolunteerActivism';
 import SettingsIcon from '@mui/icons-material/Settings';
 import AdminPanelSettingsIcon from '@mui/icons-material/AdminPanelSettings';
 import LogoutIcon from '@mui/icons-material/Logout';
@@ -128,6 +130,14 @@ export function AppLayout() {
   const handleDrawerOpen = () => setOpen(true);
   const handleDrawerClose = () => setOpen(false);
 
+  const navItems = user?.role === 'ADMIN'
+    ? [
+        ...NAV_ITEMS,
+        { label: 'Adotantes', path: '/adopters', icon: <PeopleIcon /> },
+        { label: 'Adoções', path: '/adoptions', icon: <VolunteerActivismIcon /> },
+      ]
+    : NAV_ITEMS;
+
   const bottomItems = user?.role === 'ADMIN'
     ? [...BOTTOM_ITEMS, { label: 'Admin', path: '/admin', icon: <AdminPanelSettingsIcon /> }]
     : BOTTOM_ITEMS;
@@ -160,10 +170,10 @@ export function AppLayout() {
         <Divider />
 
         <List sx={{ flexGrow: 1 }}>
-          {NAV_ITEMS.map((item) => (
+          {navItems.map((item) => (
             <ListItem key={item.path} disablePadding sx={{ display: 'block' }}>
               <ListItemButton
-                selected={location.pathname === item.path}
+                selected={item.path === '/' ? location.pathname === '/' : location.pathname.startsWith(item.path)}
                 onClick={() => navigate(item.path)}
                 sx={[
                   { minHeight: 48, px: 2.5 },

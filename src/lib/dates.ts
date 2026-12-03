@@ -1,3 +1,5 @@
+export const localTodayIso = () => new Date().toLocaleDateString('en-CA');
+
 export const formatDate = (date: string | null) =>
   date ? new Date(`${date}T00:00:00`).toLocaleDateString('pt-BR') : null;
 

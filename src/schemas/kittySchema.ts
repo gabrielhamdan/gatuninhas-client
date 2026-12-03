@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { kittyStatusLabels, type KittyStatus } from './kittyStatus';
 
 export const kittySexOptions = ['MALE', 'FEMALE', 'INTERSEX', 'UNKNOWN'] as const;
 
@@ -25,6 +26,7 @@ export const kittyCoatSchema = z.object({
 
 export const kittySchema = z.object({
   name: z.string().min(1, 'Informe o nome'),
+  status: z.enum(Object.keys(kittyStatusLabels) as [KittyStatus, ...KittyStatus[]]),
   sex: z.enum(kittySexOptions, { message: 'Selecione o sexo' }),
   dob: kittyDobSchema,
   coat: kittyCoatSchema,

@@ -9,6 +9,12 @@ export const kittyStatusLabels = {
 
 export type KittyStatus = keyof typeof kittyStatusLabels;
 
+export const kittyStatusOptions = Object.keys(kittyStatusLabels) as KittyStatus[];
+
+export const editableKittyStatusOptions: KittyStatus[] = kittyStatusOptions.filter(
+  (status) => status !== 'ADOPTED',
+);
+
 export const kittyStatusColors: Record<KittyStatus, 'default' | 'success' | 'info' | 'warning' | 'error'> = {
   QUARANTINE: 'warning',
   UNDER_TREATMENT: 'info',

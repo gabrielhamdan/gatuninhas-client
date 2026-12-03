@@ -9,6 +9,7 @@ import {
 } from '@mui/material';
 import CameraAltIcon from '@mui/icons-material/CameraAlt';
 import { kittySchema, kittySexOptions, kittySexLabels, DEFAULT_KITTY_SEX } from '../schemas/kittySchema';
+import { editableKittyStatusOptions, kittyStatusLabels } from '../schemas/kittyStatus';
 import type { KittyFormInput, KittyFormData } from '../schemas/kittySchema';
 import type { Kitty } from '../types/kitty';
 import { RadioGroup, Radio, FormControlLabel, FormLabel } from '@mui/material';
@@ -57,7 +58,7 @@ export function KittyFormDialog({ open, onClose, onSubmit, kitty, isSubmitting }
   const { register, handleSubmit, control, reset, watch, formState: { errors } } =
     useForm<KittyFormInput, unknown, KittyFormData>({
       resolver: zodResolver(kittySchema),
-      defaultValues: { name: '', sex: DEFAULT_KITTY_SEX, dob: { date: null, precision: 'UNKNOWN' }, coat: { id: null, type: '' }, intakeNotes: '', temperament: '', observations: '' },
+      defaultValues: { name: '', status: 'QUARANTINE', sex: DEFAULT_KITTY_SEX, dob: { date: null, precision: 'UNKNOWN' }, coat: { id: null, type: '' }, intakeNotes: '', temperament: '', observations: '' },
     });
 
   const profileImageFiles = watch('profileImage');
@@ -78,8 +79,8 @@ export function KittyFormDialog({ open, onClose, onSubmit, kitty, isSubmitting }
     if (!open) return;
     setPreviewUrl(null);
     reset(kitty
-      ? { name: kitty.name, sex: kitty.sex, dob: { date: kitty.dob.date, precision: kitty.dob.precision }, coat: { id: kitty.coat.id, type: kitty.coat.type }, intakeNotes: kitty.intakeNotes, temperament: kitty.temperament, observations: kitty.observations }
-      : { name: '', sex: DEFAULT_KITTY_SEX, dob: { date: '', precision: 'UNKNOWN' }, coat: { id: null, type: '' }, intakeNotes: '', temperament: '', observations: '' });
+      ? { name: kitty.name, status: kitty.status, sex: kitty.sex, dob: { date: kitty.dob.date, precision: kitty.dob.precision }, coat: { id: kitty.coat.id, type: kitty.coat.type }, intakeNotes: kitty.intakeNotes, temperament: kitty.temperament, observations: kitty.observations }
+      : { name: '', status: 'QUARANTINE', sex: DEFAULT_KITTY_SEX, dob: { date: '', precision: 'UNKNOWN' }, coat: { id: null, type: '' }, intakeNotes: '', temperament: '', observations: '' });
   }, [open, kitty, reset]);
 
   return (
@@ -127,6 +128,32 @@ export function KittyFormDialog({ open, onClose, onSubmit, kitty, isSubmitting }
             label="Nome" fullWidth
             {...register('name')} error={!!errors.name} helperText={errors.name?.message}
           />
+
+          {isEditing && (
+            <Controller
+              name="status"
+              control={control}
+              render={({ field }) => (
+                <TextField
+                  {...field}
+                  select
+                  label="Status"
+                  fullWidth
+                  disabled={kitty?.status === 'ADOPTED'}
+                  error={!!errors.status}
+                  helperText={
+                    kitty?.status === 'ADOPTED'
+                      ? 'Para alterar o status de um gatinho adotado, registre uma devolução.'
+                      : errors.status?.message
+                  }
+                >
+                  {(kitty?.status === 'ADOPTED' ? ['ADOPTED' as const] : editableKittyStatusOptions).map((option) => (
+                    <MenuItem key={option} value={option}>{kittyStatusLabels[option]}</MenuItem>
+                  ))}
+                </TextField>
+              )}
+            />
+          )}
 
           <Controller
             name="sex"
