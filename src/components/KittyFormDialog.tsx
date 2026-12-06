@@ -58,7 +58,7 @@ export function KittyFormDialog({ open, onClose, onSubmit, kitty, isSubmitting }
   const { register, handleSubmit, control, reset, watch, formState: { errors } } =
     useForm<KittyFormInput, unknown, KittyFormData>({
       resolver: zodResolver(kittySchema),
-      defaultValues: { name: '', status: 'QUARANTINE', sex: DEFAULT_KITTY_SEX, dob: { date: null, precision: 'UNKNOWN' }, coat: { id: null, type: '' }, intakeNotes: '', temperament: '', observations: '' },
+      defaultValues: { name: '', status: 'QUARANTINE', sex: DEFAULT_KITTY_SEX, neuteredDate: null, dob: { date: null, precision: 'UNKNOWN' }, coat: { id: null, type: '' }, intakeNotes: '', temperament: '', observations: '' },
     });
 
   const profileImageFiles = watch('profileImage');
@@ -79,8 +79,8 @@ export function KittyFormDialog({ open, onClose, onSubmit, kitty, isSubmitting }
     if (!open) return;
     setPreviewUrl(null);
     reset(kitty
-      ? { name: kitty.name, status: kitty.status, sex: kitty.sex, dob: { date: kitty.dob.date, precision: kitty.dob.precision }, coat: { id: kitty.coat.id, type: kitty.coat.type }, intakeNotes: kitty.intakeNotes, temperament: kitty.temperament, observations: kitty.observations }
-      : { name: '', status: 'QUARANTINE', sex: DEFAULT_KITTY_SEX, dob: { date: '', precision: 'UNKNOWN' }, coat: { id: null, type: '' }, intakeNotes: '', temperament: '', observations: '' });
+      ? { name: kitty.name, status: kitty.status, sex: kitty.sex, neuteredDate: kitty.neuteredDate, dob: { date: kitty.dob.date, precision: kitty.dob.precision }, coat: { id: kitty.coat.id, type: kitty.coat.type }, intakeNotes: kitty.intakeNotes, temperament: kitty.temperament, observations: kitty.observations }
+      : { name: '', status: 'QUARANTINE', sex: DEFAULT_KITTY_SEX, neuteredDate: '', dob: { date: '', precision: 'UNKNOWN' }, coat: { id: null, type: '' }, intakeNotes: '', temperament: '', observations: '' });
   }, [open, kitty, reset]);
 
   return (
@@ -165,6 +165,13 @@ export function KittyFormDialog({ open, onClose, onSubmit, kitty, isSubmitting }
                 ))}
               </TextField>
             )}
+          />
+
+          <TextField
+            label="Data de castração"
+            type="date" fullWidth
+            slotProps={{ inputLabel: { shrink: true } }}
+            {...register('neuteredDate')}
           />
 
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>

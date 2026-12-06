@@ -29,6 +29,7 @@ export function getKitty(id: string) {
 export interface CreateKittyPayload {
   name: string;
   sex: string;
+  neuteredDate: string | null;
   dob: {
     date: string | null;
     precision: string;
@@ -45,6 +46,7 @@ export function createKitty(payload: CreateKittyPayload) {
   const formData = new FormData();
   formData.append('name', payload.name);
   formData.append('sex', payload.sex);
+  formData.append('neuteredDate', payload.neuteredDate ?? '');
   formData.append('dob.date', payload.dob.date ?? '');
   formData.append('dob.precision', payload.dob.precision);
   if (payload.coat.id != null) formData.append('coat.id', String(payload.coat.id));
@@ -64,6 +66,7 @@ export interface UpdateKittyPayload {
   name: string;
   status: KittyStatus;
   sex: string;
+  neuteredDate: string | null;
   dob: {
     date: string | null;
     precision: string;
@@ -122,4 +125,16 @@ export interface PendingNeuter {
 export async function listPendingNeuter(page: number, size: number) {
   const { data } = await api.get<PagedResponse<PendingNeuter>>('/kitty/pending-neuter', { params: { page, size } });
   return data;
+}
+
+export async function exportKittyData(id: string) {
+  const { data } = await api.get<Blob>(`/kitty/${id}/pdf`, { responseType: 'blob' });
+  const url = URL.createObjectURL(data);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `ficha-${id}.pdf`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
 }

@@ -3,6 +3,7 @@ import type { Adoption } from './adoption';
 export interface AdoptedKitty {
   id: string;
   name: string;
+  adopted: boolean;
 }
 
 export interface Adopter {

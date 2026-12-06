@@ -36,6 +36,7 @@ export interface Kitty {
   id: string;
   name: string;
   sex: KittySex;
+  neuteredDate: string | null,
   dob: KittyDob;
   coat: KittyCoat;
   profileImage: string | null;

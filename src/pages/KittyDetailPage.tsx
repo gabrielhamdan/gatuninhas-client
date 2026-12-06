@@ -20,6 +20,7 @@ import VolunteerActivismIcon from '@mui/icons-material/VolunteerActivism';
 import UndoIcon from '@mui/icons-material/Undo';
 import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown';
 import DeleteIcon from '@mui/icons-material/Delete';
+import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import {
   getKitty,
   updateKitty,
@@ -28,6 +29,7 @@ import {
   addKittyImages,
   deleteKittyImage,
   setKittyPersonality,
+  exportKittyData,
 } from '../api/kitty';
 import { createAdoption, listKittyAdoptions, returnAdoption } from '../api/adoption';
 import { KittyFormDialog } from '../components/KittyFormDialog';
@@ -208,6 +210,7 @@ export function KittyDetailPage() {
   const [galleryUploading, setGalleryUploading] = useState(false);
   const [pendingDeleteImage, setPendingDeleteImage] = useState<string | null>(null);
   const [statusMenuAnchor, setStatusMenuAnchor] = useState<HTMLElement | null>(null);
+  const [exporting, setExporting] = useState(false);
 
   useEffect(() => {
     if (kitty) setPersonality(kitty.personality ?? defaultPersonality(kitty.id));
@@ -301,6 +304,7 @@ export function KittyDetailPage() {
         name: data.name,
         status: data.status,
         sex: data.sex,
+        neuteredDate: data.neuteredDate,
         dob: {
           date: data.dob.precision === 'UNKNOWN' ? null : data.dob.date,
           precision: data.dob.precision,
@@ -380,6 +384,18 @@ export function KittyDetailPage() {
     }
   };
 
+  const handleExport = async () => {
+    if (!kitty) return;
+    setExporting(true);
+    try {
+      await exportKittyData(kitty.id);
+    } catch (error) {
+      notify.error(getErrorMessage(error));
+    } finally {
+      setExporting(false);
+    }
+  };
+
   if (loading) {
     return (
       <Box sx={{ display: 'flex', justifyContent: 'center', mt: 8 }}>
@@ -395,6 +411,14 @@ export function KittyDetailPage() {
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
       <Paper elevation={3} sx={{ p: 3, display: 'flex', flexDirection: 'column', gap: 3, position: 'relative' }}>
+
+        <Tooltip title="Baixar ficha">
+          <span style={{ position: 'absolute', top: 12, right: 56 }}>
+            <IconButton onClick={handleExport} disabled={exporting}>
+              {exporting ? <CircularProgress size={24} /> : <PictureAsPdfIcon />}
+            </IconButton>
+          </span>
+        </Tooltip>
 
         <IconButton
           onClick={() => setDialogOpen(true)}
@@ -452,6 +476,7 @@ export function KittyDetailPage() {
             </Typography>
             <Box sx={{ display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap', my: 1 }}>
               <Chip label={kittySexLabels[kitty.sex]} />
+              <Chip label={kitty.neuteredDate ? 'castrado' : 'não castrado'} />
               <Tooltip title={kitty.status === 'ADOPTED' ? 'Status gerenciado por adoção/devolução' : 'Alterar status'}>
                 <Chip
                   label={kittyStatusLabels[kitty.status as KittyStatus] ?? kitty.status}

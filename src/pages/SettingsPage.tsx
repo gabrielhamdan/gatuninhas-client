@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { Box, Tab, Tabs, Typography } from '@mui/material';
 import { ProfileTab } from '../components/settings/ProfileTab';
+import { TestTypesTab } from '../components/settings/TestTypesTab';
+import { MedicationTypesTab } from '../components/settings/MedicationTypesTab';
+import { KittyCoatsTab } from '../components/settings/KittyCoatsTab';
 
 export function SettingsPage() {
   const [tab, setTab] = useState(0);
@@ -11,9 +14,15 @@ export function SettingsPage() {
 
       <Tabs value={tab} onChange={(_, value) => setTab(value)} variant="scrollable" scrollButtons="auto">
         <Tab label="Perfil" />
+        <Tab label="Tipos de exame" />
+        <Tab label="Tipos de medicamento" />
+        <Tab label="Pelagens" />
       </Tabs>
 
       {tab === 0 && <ProfileTab />}
+      {tab === 1 && <TestTypesTab />}
+      {tab === 2 && <MedicationTypesTab />}
+      {tab === 3 && <KittyCoatsTab />}
     </Box>
   );
 }

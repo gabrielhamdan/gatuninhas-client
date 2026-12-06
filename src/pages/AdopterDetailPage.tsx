@@ -185,7 +185,9 @@ export function AdopterDetailPage() {
     return <Typography>Adotante não encontrado.</Typography>;
   }
 
-  const activeCount = adopter.kitties.length;
+  const activeCount = new Set(
+    adopter.kitties.filter(k => k.adopted).map(k => k.id)
+  ).size;
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>

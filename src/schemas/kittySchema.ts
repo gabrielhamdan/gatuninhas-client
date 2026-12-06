@@ -28,6 +28,7 @@ export const kittySchema = z.object({
   name: z.string().min(1, 'Informe o nome'),
   status: z.enum(Object.keys(kittyStatusLabels) as [KittyStatus, ...KittyStatus[]]),
   sex: z.enum(kittySexOptions, { message: 'Selecione o sexo' }),
+  neuteredDate: z.string().nullable(),
   dob: kittyDobSchema,
   coat: kittyCoatSchema,
   intakeNotes: z.string(),
