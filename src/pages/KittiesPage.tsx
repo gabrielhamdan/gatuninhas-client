@@ -65,6 +65,7 @@ export function KittiesPage() {
       const created = await createKitty({
         name: data.name,
         sex: data.sex,
+        neuteredDate: data.neuteredDate,
         dob: data.dob,
         coat: data.coat,
         intakeNotes: data.intakeNotes,
