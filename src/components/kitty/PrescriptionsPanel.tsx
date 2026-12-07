@@ -64,6 +64,7 @@ export function PrescriptionsPanel({ historyId, prescriptions, onChange }: Presc
       dose: data.dose || null,
       frequency: data.frequency || null,
       batch: data.batch || null,
+      boosterDate: data.boosterDate || null
     };
     try {
       if (editing) {
